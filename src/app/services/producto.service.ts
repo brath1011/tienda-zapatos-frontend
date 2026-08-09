@@ -40,4 +40,10 @@ export class ProductoService {
     formData.append('file', archivo);
     return this.http.post<{ url: string }>(`${this.baseUrl}/upload`, formData);
   }
+
+  importarExcel(archivo: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', archivo);
+    return this.http.post<any>(`${this.baseUrl}/importar-excel`, formData);
+  }
 }

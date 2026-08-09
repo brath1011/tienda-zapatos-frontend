@@ -12,6 +12,60 @@
     <div class="mensaje error">{{ mensajeError() }}</div>
   }
 
+  <!-- SECCIÓN DE CARGA MASIVA DE PRODUCTOS (EXCEL) -->
+  <section class="panel" style="margin-bottom: 2rem; background: #f8fafc; border: 1px solid #cbd5e1;">
+    <h2 style="color: #0f172a; border-bottom: 2px solid #cbd5e1; display: flex; align-items: center; gap: 8px;">
+      Excel Carga Masiva de Productos
+    </h2>
+    <p style="font-size: 0.9rem; color: #475569; margin-bottom: 1.5rem;">
+      Sube un archivo de Excel (<code>.xlsx</code>) para registrar o actualizar múltiples productos a la vez. 
+      Las columnas obligatorias son: <strong>nombre</strong>, <strong>marca</strong>, <strong>genero</strong>, <strong>color</strong>, <strong>categoria</strong>, <strong>precio</strong>.
+      También puedes incluir <strong>descripcion</strong>, <strong>descripcion_general</strong>, <strong>imagen</strong> y columnas de tallas como <strong>38</strong>, <strong>39</strong>, <strong>40</strong>, etc.
+    </p>
+
+    <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+      <input type="file" accept=".xlsx" (change)="alSeleccionarExcel($event)" #excelInput style="display: none;">
+      <button type="button" class="btn-primario" (click)="excelInput.click()" [disabled]="importandoExcel()" style="background-color: #0369a1; color: white;">
+        {{ importandoExcel() ? 'Procesando...' : '📂 Seleccionar Archivo Excel' }}
+      </button>
+      
+      @if (archivoExcelSeleccionado()) {
+        <span style="font-size: 0.9rem; font-weight: 600; color: #0369a1;">
+          📄 {{ archivoExcelSeleccionado()?.name }}
+        </span>
+        <button type="button" class="btn-primario" (click)="subirExcel()" [disabled]="importandoExcel()" style="background-color: #15803d; color: white;">
+          🚀 Iniciar Carga Masiva
+        </button>
+        <button type="button" class="btn-secundario" (click)="cancelarExcel()" [disabled]="importandoExcel()">
+          Cancelar
+        </button>
+      }
+    </div>
+
+    <!-- Resultados de la carga -->
+    @if (resultadoImportacion()) {
+      <div style="margin-top: 1.5rem; padding: 1.25rem; border-radius: 8px; background: white; border: 1px solid #cbd5e1;">
+        <h3 style="font-size: 1rem; margin-bottom: 10px; font-weight: bold; color: #0f172a;">Resumen de la Importación:</h3>
+        <div style="display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 10px;">
+          <span style="color: #166534; font-weight: 600;">✔️ Creados: {{ resultadoImportacion()?.creados }}</span>
+          <span style="color: #075985; font-weight: 600;">🔄 Actualizados: {{ resultadoImportacion()?.actualizados }}</span>
+          <span style="color: #991b1b; font-weight: 600;">❌ Errores: {{ resultadoImportacion()?.errores?.length }}</span>
+        </div>
+
+        @if (resultadoImportacion()?.errores?.length > 0) {
+          <div style="max-height: 150px; overflow-y: auto; background: #fff5f5; border: 1px solid #fee2e2; border-radius: 6px; padding: 10px; font-size: 0.85rem; color: #991b1b;">
+            <strong style="display: block; margin-bottom: 5px;">Detalles de Errores por Fila:</strong>
+            <ul style="margin: 0; padding-left: 20px;">
+              @for (err of resultadoImportacion()?.errores; track err) {
+                <li>{{ err }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    }
+  </section>
+
   <section class="panel">
     <form class="form-producto" [formGroup]="productoForm" (ngSubmit)="guardarProducto()" novalidate>
       <h2>{{ productoEditando() ? 'Editar producto' : 'Crear producto' }}</h2>

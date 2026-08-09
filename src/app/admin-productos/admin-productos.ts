@@ -27,6 +27,10 @@ export class AdminProductosComponent implements OnInit {
   readonly mensaje = signal('');
   readonly mensajeError = signal('');
 
+  readonly importandoExcel = signal(false);
+  readonly archivoExcelSeleccionado = signal<File | null>(null);
+  readonly resultadoImportacion = signal<any>(null);
+
   readonly tallasCaballero = ['39', '40', '41', '42', '43', '44'];
   readonly tallasMujer = ['35', '36', '37', '38', '39', '40'];
   readonly tallasUnisex = ['35', '36', '37', '38', '39', '40', '41', '42', '43', '44'];
@@ -375,5 +379,46 @@ export class AdminProductosComponent implements OnInit {
   getPrimeraImagen(imagenStr?: string): string {
     if (!imagenStr) return 'assets/no-image.png';
     return imagenStr.split(',')[0];
+  }
+
+  alSeleccionarExcel(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.files && input.files.length > 0) {
+      this.archivoExcelSeleccionado.set(input.files[0]);
+      this.resultadoImportacion.set(null);
+    }
+  }
+
+  subirExcel(): void {
+    const file = this.archivoExcelSeleccionado();
+    if (!file) return;
+
+    this.importandoExcel.set(true);
+    this.mensaje.set('');
+    this.mensajeError.set('');
+
+    this.productosApi.importarExcel(file).subscribe({
+      next: (res) => {
+        this.importandoExcel.set(false);
+        this.archivoExcelSeleccionado.set(null);
+        if (res.success) {
+          this.resultadoImportacion.set(res);
+          this.mensaje.set(`Carga masiva completada con éxito. Creados: ${res.creados}, Actualizados: ${res.actualizados}.`);
+          this.cargarProductos();
+        } else {
+          this.mensajeError.set(res.message || 'Error al procesar el archivo Excel.');
+        }
+      },
+      error: (err) => {
+        this.importandoExcel.set(false);
+        this.mensajeError.set('Error en el servidor al subir el archivo Excel.');
+        console.error(err);
+      }
+    });
+  }
+
+  cancelarExcel(): void {
+    this.archivoExcelSeleccionado.set(null);
+    this.resultadoImportacion.set(null);
   }
 }

@@ -1,1 +1,23 @@
 @use '../login/login.scss';
+
+.requisitos-password {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  color: #ef4444;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  text-align: left;
+
+  p {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    transition: color 0.2s;
+
+    &.cumple {
+      color: #10b981;
+    }
+  }
+}
