@@ -1,3 +1,4 @@
 export const environment = {
-  apiUrl: 'https://tienda-zapatos-backend-1.onrender.com'
+  apiUrl: '',
+  recaptchaSiteKey: '6LdHYXktAAAAAGWxZGL27zYPaSwfQ1XEzGoM_llb'
 };

@@ -14,7 +14,7 @@
     @if (!auth.esAdmin() && !auth.esVentas() && !auth.esRepartidor()) {
       <li>
         <a [routerLink]="['/catalogo']" [queryParams]="{ nuevo: true }" routerLinkActive="activo" [routerLinkActiveOptions]="{exact: false}">
-          Destacado
+          Los Más Vendidos
         </a>
       </li>
       <li class="nav-item-dropdown">
@@ -158,7 +158,7 @@
     <div class="drawer-body">
       <ul class="enlaces-mobile">
         @if (!auth.esAdmin() && !auth.esVentas() && !auth.esRepartidor()) {
-          <li><a [routerLink]="['/catalogo']" [queryParams]="{ nuevo: true }" (click)="toggleMenuMobile()">Destacado</a></li>
+          <li><a [routerLink]="['/catalogo']" [queryParams]="{ nuevo: true }" (click)="toggleMenuMobile()">Los Más Vendidos</a></li>
           
           <li class="section-title">Hombre</li>
           <li><a [routerLink]="['/catalogo']" [queryParams]="{ genero: 'Hombre', categoria: 'Deportivo' }" (click)="toggleMenuMobile()">Deportivo</a></li>

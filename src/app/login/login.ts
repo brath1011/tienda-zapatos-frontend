@@ -1,17 +1,20 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, signal, ViewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../services/auth.service';
 import { CarritoService } from '../services/carrito.service';
+import { CaptchaComponent } from '../components/captcha/captcha.component';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, CaptchaComponent],
   templateUrl: './login.html',
   styleUrl: './login.scss'
 })
 export class LoginComponent {
+  @ViewChild(CaptchaComponent) captchaComponent?: CaptchaComponent;
+
   private readonly fb = inject(FormBuilder);
   private readonly auth = inject(AuthService);
   private readonly carrito = inject(CarritoService);
@@ -20,6 +23,7 @@ export class LoginComponent {
   readonly cargando = signal(false);
   readonly mensajeError = signal('');
   readonly mostrarPassword = signal(false);
+  readonly mostrarCaptcha = signal(false);
 
   togglePassword(): void {
     this.mostrarPassword.update(show => !show);
@@ -27,13 +31,23 @@ export class LoginComponent {
 
   readonly loginForm = this.fb.nonNullable.group({
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]]
+    password: ['', [Validators.required, Validators.minLength(6)]],
+    recaptchaToken: ['']
   });
+
+  onCaptchaResolved(token: string): void {
+    this.loginForm.patchValue({ recaptchaToken: token });
+  }
 
   enviar(): void {
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       this.mensajeError.set('Completa los campos correctamente.');
+      return;
+    }
+
+    if (this.mostrarCaptcha() && !this.loginForm.value.recaptchaToken) {
+      this.mensajeError.set('Por favor, resuelve el CAPTCHA.');
       return;
     }
 
@@ -47,7 +61,19 @@ export class LoginComponent {
       },
       error: (error) => {
         this.cargando.set(false);
-        this.mensajeError.set(this.obtenerMensajeError(error, 'Credenciales incorrectas o backend no disponible.'));
+        const msg = this.obtenerMensajeError(error, 'Credenciales incorrectas o backend no disponible.');
+        this.mensajeError.set(msg);
+
+        // Si el mensaje del backend indica que requiere CAPTCHA
+        if (msg.toLowerCase().includes('captcha')) {
+          this.mostrarCaptcha.set(true);
+        }
+        
+        // Resetear CAPTCHA si está visible para evitar reutilización de token
+        if (this.mostrarCaptcha() && this.captchaComponent) {
+          this.captchaComponent.reset();
+          this.loginForm.patchValue({ recaptchaToken: '' });
+        }
       },
       complete: () => this.cargando.set(false)
     });

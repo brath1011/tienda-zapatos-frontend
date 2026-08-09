@@ -3,11 +3,12 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { RolUsuario } from '../models/api.models';
 import { AuthService } from '../services/auth.service';
+import { CaptchaComponent } from '../components/captcha/captcha.component';
 
 @Component({
   selector: 'app-registro',
   standalone: true,
-  imports: [ReactiveFormsModule, RouterLink],
+  imports: [ReactiveFormsModule, RouterLink, CaptchaComponent],
   templateUrl: './registro.html',
   styleUrl: './registro.scss'
 })
@@ -21,20 +22,46 @@ export class RegistroComponent {
   readonly mensajeError = signal('');
   readonly mostrarPassword = signal(false);
 
-  togglePassword(): void {
-    this.mostrarPassword.update(show => !show);
-  }
+  // Checks visuales de contraseña
+  readonly tieneMinimo8 = signal(false);
+  readonly tieneMayuscula = signal(false);
+  readonly tieneMinuscula = signal(false);
+  readonly tieneNumero = signal(false);
+  readonly tieneEspecial = signal(false);
 
   readonly registroForm = this.fb.nonNullable.group({
     nombre: ['', [Validators.required, Validators.minLength(3)]],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', [Validators.required, Validators.minLength(6)]]
+    password: ['', [
+      Validators.required,
+      Validators.minLength(8),
+      Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&/\\\-_])[A-Za-z\d@$!%*?&/\\\-_]{8,}$/)
+    ]],
+    recaptchaToken: ['', Validators.required]
   });
+
+  constructor() {
+    this.registroForm.controls.password.valueChanges.subscribe(val => {
+      this.tieneMinimo8.set(val.length >= 8);
+      this.tieneMayuscula.set(/[A-Z]/.test(val));
+      this.tieneMinuscula.set(/[a-z]/.test(val));
+      this.tieneNumero.set(/\d/.test(val));
+      this.tieneEspecial.set(/[@$!%*?&/\\\-_]/.test(val));
+    });
+  }
+
+  togglePassword(): void {
+    this.mostrarPassword.update(show => !show);
+  }
+
+  onCaptchaResolved(token: string): void {
+    this.registroForm.patchValue({ recaptchaToken: token });
+  }
 
   registrar(): void {
     if (this.registroForm.invalid) {
       this.registroForm.markAllAsTouched();
-      this.mensajeError.set('Completa los datos requeridos.');
+      this.mensajeError.set('Completa todos los campos requeridos y resuelve el CAPTCHA.');
       return;
     }
 

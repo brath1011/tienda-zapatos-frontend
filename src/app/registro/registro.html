@@ -32,12 +32,17 @@
           }
         </button>
       </div>
-      @if (registroForm.controls.password.invalid && registroForm.controls.password.touched) {
-        <small class="error">La contraseña debe tener al menos 6 caracteres.</small>
-      }
+      <div class="requisitos-password">
+        <p [class.cumple]="tieneMinimo8()">{{ tieneMinimo8() ? '✔' : '✖' }} Mínimo 8 caracteres</p>
+        <p [class.cumple]="tieneMayuscula()">{{ tieneMayuscula() ? '✔' : '✖' }} Al menos una mayúscula</p>
+        <p [class.cumple]="tieneMinuscula()">{{ tieneMinuscula() ? '✔' : '✖' }} Al menos una minúscula</p>
+        <p [class.cumple]="tieneNumero()">{{ tieneNumero() ? '✔' : '✖' }} Al menos un número</p>
+        <p [class.cumple]="tieneEspecial()">{{ tieneEspecial() ? '✔' : '✖' }} Al menos un carácter especial (&#64;$!%*?&amp;/-_/\)</p>
+      </div>
     </div>
 
-
+    <!-- CAPTCHA -->
+    <app-captcha (token)="onCaptchaResolved($event)"></app-captcha>
 
     @if (mensaje()) {
       <div class="exito-global">{{ mensaje() }}</div>
@@ -47,7 +52,7 @@
       <div class="error-global">{{ mensajeError() }}</div>
     }
 
-    <button type="submit" class="btn-principal" [disabled]="cargando()">
+    <button type="submit" class="btn-principal" [disabled]="cargando() || registroForm.invalid">
       {{ cargando() ? 'Registrando...' : 'Registrarme' }}
     </button>
   </form>

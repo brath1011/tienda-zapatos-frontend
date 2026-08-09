@@ -30,11 +30,16 @@
       }
     </div>
 
+    @if (mostrarCaptcha()) {
+      <!-- CAPTCHA -->
+      <app-captcha (token)="onCaptchaResolved($event)"></app-captcha>
+    }
+
     @if (mensajeError()) {
       <div class="error-global">{{ mensajeError() }}</div>
     }
 
-    <button type="submit" class="btn-principal" [disabled]="cargando()">
+    <button type="submit" class="btn-principal" [disabled]="cargando() || (mostrarCaptcha() && !loginForm.value.recaptchaToken)">
       {{ cargando() ? 'Ingresando...' : 'Ingresar' }}
     </button>
   </form>
