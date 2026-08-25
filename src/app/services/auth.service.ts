@@ -10,7 +10,7 @@ const AUTH_STORAGE_KEY = 'tienda_zapatos_auth';
   providedIn: 'root'
 })
 export class AuthService {
-  private readonly apiUrl = environment.apiUrl;
+  private readonly apiUrl = 'https://tienda-zapatos-backend-1.onrender.com/auth';
   private readonly session = signal<AuthResponse | null>(this.readStoredSession());
 
   readonly usuario = computed(() => this.session());
