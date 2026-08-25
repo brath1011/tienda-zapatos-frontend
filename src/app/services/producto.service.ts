@@ -9,7 +9,7 @@ import { Zapato } from '../models/api.models';
   providedIn: 'root'
 })
 export class ProductoService {
-  private readonly baseUrl = `${environment.apiUrl}/api/zapatos`;
+  private readonly baseUrl = 'https://tienda-zapatos-backend-1.onrender.com/api/zapatos';
 
   constructor(private readonly http: HttpClient) {}
 
