@@ -1,7 +1,6 @@
 import { Injectable, computed, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
-import { environment } from '../../environments/environment';
 import { AuthResponse, LoginRequest, RegisterRequest } from '../models/api.models';
 
 const AUTH_STORAGE_KEY = 'tienda_zapatos_auth';
@@ -10,7 +9,7 @@ const AUTH_STORAGE_KEY = 'tienda_zapatos_auth';
   providedIn: 'root'
 })
 export class AuthService {
-  private readonly apiUrl = 'https://tienda-zapatos-backend-1.onrender.com/auth';
+  private readonly apiUrl = 'https://tienda-zapatos-backend-1.onrender.com';
   private readonly session = signal<AuthResponse | null>(this.readStoredSession());
 
   readonly usuario = computed(() => this.session());
